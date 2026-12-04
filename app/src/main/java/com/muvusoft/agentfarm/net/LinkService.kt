@@ -33,6 +33,7 @@ import com.muvusoft.agentfarm.core.speech.SpeakMode
 import com.muvusoft.agentfarm.core.speech.Speech
 import com.muvusoft.agentfarm.core.notify.AlertBook
 import com.muvusoft.agentfarm.core.notify.Channel
+import com.muvusoft.agentfarm.core.notify.OnChange
 import com.muvusoft.agentfarm.core.notify.StatusLine
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -58,6 +59,7 @@ class LinkService : Service() {
     private var seek: Job? = null
     private val running = HashMap<String, Job>()
     private val book = AlertBook()
+    private val status = OnChange<StatusLine.Text>()
     private val prefs by lazy { ShellPrefs(this) }
     private val speaker: Speaker get() = AgentFarmApp.of(this).speaker
 
@@ -104,11 +106,14 @@ class LinkService : Service() {
         if (job == null) {
             job = app.scope.launch {
                 app.manager.state.collectLatest { s ->
-                    // Re-drawn on every change and once a minute so "last turn … ago" stays true.
+                    // Re-drawn when what it says changes, read again once a minute so "last turn … ago" stays true;
+                    // never posted unchanged (core/notify/OnChange: an unchanged re-post spends the alerts' update budget).
                     while (true) {
                         val text = StatusLine.of(s, System.currentTimeMillis())
-                        notify(text)
-                        StatusSurfaces.show(this@LinkService, text)
+                        if (status.take(text)) {
+                            notify(text)
+                            StatusSurfaces.show(this@LinkService, text)
+                        }
                         delay(60_000)
                     }
                 }

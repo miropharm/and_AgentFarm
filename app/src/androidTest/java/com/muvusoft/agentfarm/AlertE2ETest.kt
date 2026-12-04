@@ -16,6 +16,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -24,6 +25,12 @@ import org.junit.runner.RunWith
 class AlertE2ETest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = AgentFarmApp.of(ctx)
+
+    // Android drops a package's notification updates past about five a second (NotificationManagerService: "Package
+    // enqueue rate is ... Shedding"). These tests post alerts far faster than a farm does, so each starts from a calm
+    // budget: one test's burst never decides whether the next one's update lands (measured: CI 47306129064).
+    @Before
+    fun calm() = Thread.sleep(1_000)
 
     private fun online(): String {
         val r = runBlocking { PairClient.pair(Pairing.parse(FakeHost.freshLink())!!, DeviceIdentity("Emulator", "android test", "test")) }

@@ -2,6 +2,13 @@
 
 User-facing changes to the Agent Farm Android app, newest first. Each build's release notes on the phone are read from its own heading here.
 
+## 0.2.12 - An answered Notices question leaves your phone (2026-12-04)
+
+- A question an agent left on Notices now leaves your phone within seconds once it is answered, declined, settled by its agent or removed on the computer - in any window - or answered by itself at its deadline. Its "answers itself soon" reminder leaves with it. Until now both stayed on the phone as if the question still waited.
+- Other notices (news, reports) stay where they are.
+- Needs Agent Farm 4.94.0 or newer on the computer; with an older one nothing changes.
+- To try first: answer a Notices question on the computer and watch its notification leave the phone.
+
 ## 0.2.11 - A failed turn rings on your phone (2026-12-04)
 
 - When an agent's turn fails on the computer - the engine refused it, a plan limit, an outage - the phone now rings on Notices with the agent's name and the fault in its own words. Until now such a turn came as an ordinary finished turn, on the silent turn channel.

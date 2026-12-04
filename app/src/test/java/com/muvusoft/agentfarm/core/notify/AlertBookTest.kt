@@ -8,6 +8,8 @@ import com.muvusoft.agentfarm.core.contract.FarmEventData
 import com.muvusoft.agentfarm.core.contract.GateClosed
 import com.muvusoft.agentfarm.core.contract.GateOpened
 import com.muvusoft.agentfarm.core.contract.NeedsChanged
+import com.muvusoft.agentfarm.core.contract.NoticeClosed
+import com.muvusoft.agentfarm.core.contract.NoticePosted
 import com.muvusoft.agentfarm.core.contract.PermissionClosed
 import com.muvusoft.agentfarm.core.contract.PermissionOpened
 import com.muvusoft.agentfarm.core.contract.SessionEnded
@@ -98,6 +100,23 @@ class AlertBookTest {
         assertEquals(listOf("gate:wq1"), book.settle("a", GateClosed("wq1")))
         book.post("a", GateOpened("wq2", "r1", "Yayın", "Sürsün mü?", listOf("Evet")))
         assertEquals(listOf("gate:wq2"), book.settle("a", NeedsChanged(0)))
+    }
+
+    @Test
+    fun aNoticesCardClosedOnTheFarmTakesDownItsAlertAndItsReminderOnly() {
+        val book = AlertBook()
+        book.post("a", NoticePosted("n1", "Sürüm çıksın mı?", 2, "developer"))
+        book.post("a", NoticePosted("n2", "Rapor hazır", 2, "developer"))
+        val soon = AskAnswersSoon("notice:n1", "developer", "1790000000000", dueAt = 1790000000000, minutes = 2)
+        val reminder = book.alertFor("a", "Masaüstü", soon)!!
+        assertEquals("the reminder stands beside the card, under its own tag", "ask:1790000000000", reminder.tag)
+        book.posted("a", soon, reminder)
+        book.post("a", ask("s1", "q1"))
+        assertEquals(listOf("notice:n1", "ask:1790000000000"), book.settle("a", NoticeClosed("n1")))
+        // The card itself is never kept, so its close always names it; taking down a gone notification is harmless.
+        assertEquals(listOf("notice:n1"), book.settle("a", NoticeClosed("n1")))
+        assertEquals(listOf("notice:n2"), book.settle("b", NoticeClosed("n2")))
+        assertEquals("another farm's or a session's alert stays", listOf("ask:q1"), book.settle("a", NeedsChanged(0)))
     }
 
     @Test

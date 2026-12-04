@@ -88,6 +88,10 @@ data class TurnFailed(
 @Serializable
 data class NoticePosted(val id: String, val title: String, val level: Long, val agent: String, val spoken: Spoken? = null, val quiet: Quiet? = null) : FarmEventData
 
+/** A Notices question card stopped waiting (answered, declined, resolved, removed), wherever that happened: its alert and its reminder leave the phone. */
+@Serializable
+data class NoticeClosed(val id: String) : FarmEventData
+
 @Serializable
 data class QuotaWarn(val engine: String, val percent: Double, val window: String, val quiet: Quiet? = null) : FarmEventData
 
@@ -134,6 +138,7 @@ val EVENT_TYPES: Map<String, KSerializer<out FarmEventData>> = mapOf(
     "turn.finished" to TurnFinished.serializer(),
     "turn.failed" to TurnFailed.serializer(),
     "notice.posted" to NoticePosted.serializer(),
+    "notice.closed" to NoticeClosed.serializer(),
     "quota.warn" to QuotaWarn.serializer(),
     "session.ended" to SessionEnded.serializer(),
     "ask.closed" to AskClosed.serializer(),

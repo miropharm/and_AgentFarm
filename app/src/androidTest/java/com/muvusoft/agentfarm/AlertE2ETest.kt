@@ -156,4 +156,25 @@ class AlertE2ETest {
         while (nm.activeNotifications.any { it.tag == "ask:a_stale" } && System.currentTimeMillis() < end) Thread.sleep(250)
         assertTrue("the answered question still shows", nm.activeNotifications.none { it.tag == "ask:a_stale" })
     }
+
+    @Test
+    fun aNoticesCardAnsweredAtTheDeskLeavesWithItsReminderAndTheNewsStays() {
+        online()
+        FakeHost.post("/_test/event", "{\"type\":\"notice.posted\",\"data\":{\"id\":\"n_card\",\"title\":\"Sürüm çıksın mı?\",\"level\":2,\"agent\":\"developer\"}}")
+        FakeHost.post("/_test/event", "{\"type\":\"notice.posted\",\"data\":{\"id\":\"n_news\",\"title\":\"Rapor hazır\",\"level\":2,\"agent\":\"developer\"}}")
+        assertNotNull("no notification for the card", waitFor("notice:n_card"))
+        assertNotNull("no notification for the news", waitFor("notice:n_news"))
+        val soon = "{\"session\":\"notice:n_card\",\"agent\":\"developer\",\"askId\":\"1790000000000\",\"dueAt\":1790000000000,\"minutes\":2}"
+        FakeHost.post("/_test/event", "{\"type\":\"ask.answersSoon\",\"data\":$soon}")
+        assertNotNull("no reminder for the card", waitFor("ask:1790000000000"))
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        assertTrue("the reminder stands beside the card", nm.activeNotifications.any { it.tag == "notice:n_card" })
+
+        FakeHost.post("/_test/event", "{\"type\":\"notice.closed\",\"data\":{\"id\":\"n_card\"}}")
+        val gone = setOf("notice:n_card", "ask:1790000000000")
+        val end = System.currentTimeMillis() + 10_000
+        while (nm.activeNotifications.any { it.tag in gone } && System.currentTimeMillis() < end) Thread.sleep(250)
+        assertTrue("the answered card or its reminder still shows", nm.activeNotifications.none { it.tag in gone })
+        assertTrue("the news left with the card", nm.activeNotifications.any { it.tag == "notice:n_news" })
+    }
 }

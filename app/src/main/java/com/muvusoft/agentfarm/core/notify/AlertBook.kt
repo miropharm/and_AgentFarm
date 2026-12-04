@@ -7,6 +7,7 @@ import com.muvusoft.agentfarm.core.contract.FarmEventData
 import com.muvusoft.agentfarm.core.contract.GateClosed
 import com.muvusoft.agentfarm.core.contract.GateOpened
 import com.muvusoft.agentfarm.core.contract.NeedsChanged
+import com.muvusoft.agentfarm.core.contract.NoticeClosed
 import com.muvusoft.agentfarm.core.contract.PermissionClosed
 import com.muvusoft.agentfarm.core.contract.PermissionOpened
 import com.muvusoft.agentfarm.core.contract.SessionEnded
@@ -15,8 +16,9 @@ import com.muvusoft.agentfarm.core.contract.SessionEnded
  * The open question and permission alerts, by farm and session, so an alert whose wait ended on
  * the farm (answered at the desk or on Telegram, session closed) leaves the phone too: by its own
  * id when the farm says which one closed, or all of a farm's when nothing waits there any more.
- * A question's own alert is kept as first drawn, for its reminder to show again. In memory: a process
- * that restarts forgets what an earlier one posted.
+ * A question's own alert is kept as first drawn, for its reminder to show again. A Notices question card is
+ * not kept (its own close names it, notice:<id>); its answer-soon reminder is, under the card's session
+ * notice:<id>, so the card's close takes both. In memory: a process that restarts forgets what an earlier one posted.
  */
 class AlertBook {
     private data class Open(val farm: String, val session: String, val tag: String, val alert: Alert)
@@ -32,10 +34,12 @@ class AlertBook {
             is AskClosed -> open.filter { it.farm == farm && it.tag == "ask:${e.askId}" }
             is PermissionClosed -> open.filter { it.farm == farm && it.tag == "perm:${e.permId}" }
             is GateClosed -> open.filter { it.farm == farm && it.tag == "gate:${e.gateId}" }
+            is NoticeClosed -> open.filter { it.farm == farm && it.session == "notice:${e.id}" }
             else -> emptyList()
         }
         open.removeAll(gone)
-        return gone.map { it.tag }
+        val tags = gone.map { it.tag }
+        return if (e is NoticeClosed) listOf("notice:${e.id}") + tags else tags
     }
 
     /** The notification an event deserves: a question's reminder is that question's own alert again. */

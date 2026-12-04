@@ -125,6 +125,7 @@ Tasarımın gerekçesi: vault projesi `10_Notes/A-PLN - Android Uygulaması Yeni
 | `turn.finished` | Bir tur bitti (başlık + özet) |
 | `turn.failed` | Bir tur motor hatasıyla bitti: Agent Farm'ın kendi hata kararı (`said` hatanın kendi sözü, `outcome` failed). Telefon onu Bildirimler kanalında çaldırır (tur kanalı sessizdir), turun yerine koyar (`turn:<session>`, sonraki tur yerini alır) ve turlarla birlikte okur (`readAs`) |
 | `notice.posted` | Notices'e yeni kayıt düştü |
+| `notice.closed` | Bir Notices soru kartı artık beklemiyor (cevaplandı, reddedildi, ajanı çözdü, kaldırıldı, süresi dolunca kendiliğinden cevaplandı; hangi pencerede olursa olsun): kartın bildirimi (`notice:<id>`) ve yanındaki "kendiliğinden cevaplanacak" hatırlatması (`ask.answersSoon`, session `notice:<id>`) birlikte kalkar. Haber kaydı hiç kapanmaz; yeni açılan Agent Farm görmediği bir kartı kapatmaz |
 | `quota.warn` | Bir motorun kota penceresi eşiği geçti |
 | `session.ended` | Bir oturum kapandı |
 | `ask.closed` | Bir soru cevaplandı ya da geri çekildi — masada, Telegram'da ya da bir telefonda; o sorunun uyarısı her telefondan kalkar |

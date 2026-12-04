@@ -143,6 +143,10 @@
       "fields": { "id": "string", "title": "string", "level": "number", "agent": "string", "spoken": "object?", "quiet": "object?" },
       "example": { "id": "n_12", "title": "Rapor hazır", "level": 2, "agent": "developer", "spoken": { "text": "Rapor hazır.", "lang": "tr" } }
     },
+    "notice.closed": {
+      "fields": { "id": "string" },
+      "example": { "id": "n_12" }
+    },
     "quota.warn": {
       "fields": { "engine": "string", "percent": "number", "window": "string", "quiet": "object?" },
       "example": { "engine": "claude", "percent": 91, "window": "5h" }
@@ -236,6 +240,7 @@
     "A client that can be woken registers its FCM registration token with call remote.wake.register { token } (any scope, its own device only; an empty token clears it; revoking the device drops it; the headless service takes it too). When an alerting event without quiet comes and that device has no socket open, the farm sends it an FCM data message { wake: \"1\", farm: <farm id> } (android priority high, collapse key agentfarm-wake), throttled per device; nothing of the event goes through Google — the client connects and reads what it missed with hello.resumeAfter. welcome.features[\"remote.wake\"] says whether this farm can send wakes at all (it needs a Firebase service account key in its Secrets), with the reason when it cannot.",
     "permission.opened.key is the Needs You row key (needKey): a client answers with call needs.act { key, action: permission-allow | permission-deny } and never builds the key itself; console.answer answers questions only.",
     "gate.opened is a workflow supervisor waiting on a person: a client answers it with call workflows.answer { id: gateId, option (1-based) | answer } (scope answer); the first answer anywhere wins, and gate.closed then takes it off every client. A window reload drops an open gate without gate.closed: workflows.answer then answers ok:false, and the client lets the alert go. mission.ended says a top-level mission run ended, outcome done or failed.",
+    "notice.posted names a Notices row by id. A question card that stops waiting - answered, declined, resolved by its agent, removed, answered by its deadline, in any window - is followed once by notice.closed { id }, which takes the card's alert and its answer-soon reminder (ask.answersSoon with session notice:<id>) off every client. A news notice never closes; a host that starts closes nothing it did not see open.",
     "welcome.wake lists the farm's network cards on the local network as { mac, broadcast }, absent off the LAN. A client that keeps it may wake the sleeping PC with a Wake-on-LAN magic packet (six 0xFF bytes, then the MAC sixteen times) sent by UDP to port 9 of broadcast, then connect again.",
     "welcome.session authorizes /view and /res for that device only while its socket is open; the host forgets it when the socket closes, and a client never stores it.",
     "spoken { text, lang } is what the host's own reader says for the event: text already cleaned for a voice and cut to the event's length, lang the BCP-47 primary tag of the language it is in. A client that reads aloud reads it as is and picks a voice for lang; it is absent when there is nothing to say, and a client falls back to its own reading then.",

@@ -21,6 +21,7 @@ import com.muvusoft.agentfarm.core.contract.Codec
 import com.muvusoft.agentfarm.core.contract.EventFrame
 import com.muvusoft.agentfarm.core.contract.AskOpened
 import com.muvusoft.agentfarm.core.contract.SessionEnded
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.contract.Welcome
 import com.muvusoft.agentfarm.core.handsfree.HandsFree
@@ -88,7 +89,7 @@ class LinkService : Service() {
                     val data = Codec.eventData(ev) ?: return@collect
                     val name = app.manager.state.value.farm(f.farm)?.farm?.name ?: f.farm
                     book.settle(f.farm, data).forEach { AlertPoster.cancel(this@LinkService, it) }
-                    if (data is TurnFinished || data is SessionEnded || data is AskOpened) refreshRunning(f.farm)
+                    if (data is TurnFinished || data is TurnFailed || data is SessionEnded || data is AskOpened) refreshRunning(f.farm)
                     book.alertFor(f.farm, name, data)?.let {
                         AlertPoster.post(this@LinkService, f.farm, it)
                         book.posted(f.farm, data, it)

@@ -123,6 +123,7 @@ Tasarımın gerekçesi: vault projesi `10_Notes/A-PLN - Android Uygulaması Yeni
 | `ask.answersSoon` | Bekleyen bir soru, kimse cevaplamazsa `dueAt` anında kendiliğinden cevaplanacak (`minutes` kala) |
 | `permission.opened` | Bir oturum araç izni istiyor |
 | `turn.finished` | Bir tur bitti (başlık + özet) |
+| `turn.failed` | Bir tur motor hatasıyla bitti: Agent Farm'ın kendi hata kararı (`said` hatanın kendi sözü, `outcome` failed). Telefon onu Bildirimler kanalında çaldırır (tur kanalı sessizdir), turun yerine koyar (`turn:<session>`, sonraki tur yerini alır) ve turlarla birlikte okur (`readAs`) |
 | `notice.posted` | Notices'e yeni kayıt düştü |
 | `quota.warn` | Bir motorun kota penceresi eşiği geçti |
 | `session.ended` | Bir oturum kapandı |
@@ -168,7 +169,7 @@ Tasarımın gerekçesi: vault projesi `10_Notes/A-PLN - Android Uygulaması Yeni
   gelmeden kopan bağlantı, kopukken kaçanları da ister (`ShellReducer.onFrame`).
 - Sürüm uyuşmazlığı: `refuse` nedeni `contract`, gereken sürümle (`minContract`).
 - **Gizli değerler hiçbir çerçevede gezmez**; yalnız var olup olmadıkları.
-- **`spoken { text, lang }`** (`ask.opened`, `ask.answersSoon`, `permission.opened`, `turn.finished`,
+- **`spoken { text, lang }`** (`ask.opened`, `ask.answersSoon`, `permission.opened`, `turn.finished`, `turn.failed`,
   `notice.posted`): Agent Farm'ın kendi okuyucusunun o olay için söyleyeceği metin, sese göre temizlenmiş, ve
   dilinin BCP-47 ana etiketi. İsteğe bağlıdır; yoksa telefon kendi okumasına döner.
 - **Canlı kanal (`watch` / `live` / `unwatch`).** Şimdi ya da Konuşma açıkken telefon izlediğini söyler; ekran

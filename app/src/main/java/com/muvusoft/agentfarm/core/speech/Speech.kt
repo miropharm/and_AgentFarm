@@ -8,6 +8,7 @@ import com.muvusoft.agentfarm.core.contract.MissionEnded
 import com.muvusoft.agentfarm.core.contract.NoticePosted
 import com.muvusoft.agentfarm.core.contract.PermissionOpened
 import com.muvusoft.agentfarm.core.contract.Spoken
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.notify.Alert
 import com.muvusoft.agentfarm.core.notify.Channel
@@ -41,7 +42,7 @@ object Speech {
      * (an older farm) `summary` (a finished turn's own summary) or the notification's text is read.
      */
     fun of(alert: Alert, mode: SpeakMode, summary: String? = null, spoken: Spoken? = null): Utterance? {
-        val speaks = !alert.silent && when (alert.channel) {
+        val speaks = !alert.silent && when (alert.readAs ?: alert.channel) {
             Channel.ASK -> mode != SpeakMode.OFF
             Channel.TURN -> mode == SpeakMode.ASKS_AND_TURNS
             Channel.IMPORTANT, Channel.NOTICE, Channel.ROUTINE, Channel.LINK -> false
@@ -61,6 +62,7 @@ object Speech {
         is AskAnswersSoon -> e.spoken
         is PermissionOpened -> e.spoken
         is TurnFinished -> e.spoken
+        is TurnFailed -> e.spoken
         is NoticePosted -> e.spoken
         is GateOpened -> e.spoken
         is MissionEnded -> e.spoken

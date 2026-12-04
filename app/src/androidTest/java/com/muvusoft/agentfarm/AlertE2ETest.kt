@@ -123,6 +123,28 @@ class AlertE2ETest {
     }
 
     @Test
+    fun aFailedTurnRingsAsANoticeWithItsFaultAndTheNextTurnTakesItsPlace() {
+        online()
+        val failed = "{\"session\":\"s_fail\",\"agent\":\"developer\",\"title\":\"ANDROID\",\"summary\":\"\",\"outcome\":\"failed\"," +
+            "\"said\":\"API Error: 500 Internal server error\",\"spoken\":{\"text\":\"developer, error: API Error: 500 Internal server error.\",\"lang\":\"en\"}}"
+        FakeHost.post("/_test/event", "{\"type\":\"turn.failed\",\"data\":$failed}")
+        val n = waitFor("turn:s_fail")
+        assertNotNull("no notification for the failed turn", n)
+        assertEquals("a failed turn rings on the notices channel, never the silent turn channel", "notice", n!!.notification.channelId)
+        val extras = n.notification.extras
+        assertTrue("the title says the turn failed: ${extras.getCharSequence("android.title")}", extras.getCharSequence("android.title").toString().startsWith("developer: turn failed"))
+        assertEquals("API Error: 500 Internal server error", extras.getCharSequence("android.text")?.toString())
+
+        FakeHost.post("/_test/event", "{\"type\":\"turn.finished\",\"data\":{\"session\":\"s_fail\",\"agent\":\"developer\",\"title\":\"ANDROID\",\"summary\":\"ok\"}}")
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val end = System.currentTimeMillis() + 10_000
+        fun channel() = nm.activeNotifications.firstOrNull { it.tag == "turn:s_fail" }?.notification?.channelId
+        while (channel() != "turn" && System.currentTimeMillis() < end) Thread.sleep(250)
+        assertEquals("the session's next turn takes the failure's place", "turn", channel())
+        assertEquals(1, nm.activeNotifications.count { it.tag == "turn:s_fail" })
+    }
+
+    @Test
     fun aQuestionAnsweredAtTheDeskLeavesThePhone() {
         online()
         val data = "{\"session\":\"s_stale\",\"agent\":\"developer\",\"askId\":\"a_stale\",\"question\":\"Sürsün mü?\",\"options\":[{\"label\":\"Evet\"}]}"

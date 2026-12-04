@@ -5,6 +5,7 @@ import com.muvusoft.agentfarm.core.contract.AskOption
 import com.muvusoft.agentfarm.core.contract.NoticePosted
 import com.muvusoft.agentfarm.core.contract.SessionEnded
 import com.muvusoft.agentfarm.core.contract.Spoken
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.notify.Alerts
 import java.util.Locale
@@ -36,6 +37,20 @@ class SpeechTest {
         assertFalse(u.interrupt)
         assertEquals("developer: turn finished, Ev. Tüm testler geçti, link açıldı",
             Speech.of(turn, SpeakMode.ASKS_AND_TURNS, summary = "Tüm testler **geçti**, https://ci/run açıldı")!!.text)
+    }
+
+    @Test
+    fun aFailedTurnIsReadWhereTurnsAreReadInTheFarmsWordsThoughItRingsAsANotice() {
+        val e = TurnFailed("s1", "developer", "ANDROID", "", "failed", "API Error: 500 Internal server error",
+            spoken = Spoken("developer, error: API Error: 500 Internal server error.", "en"))
+        val failed = Alerts.of("Ev", e)!!
+        assertNull(Speech.of(failed, SpeakMode.ASKS, spoken = Speech.spokenOf(e)))
+        val u = Speech.of(failed, SpeakMode.ASKS_AND_TURNS, spoken = Speech.spokenOf(e))!!
+        assertEquals("developer, error: API Error: 500 Internal server error.", u.text)
+        assertEquals("en", u.lang)
+        assertFalse(u.interrupt)
+        assertEquals("developer: turn failed, Ev. API Error: 500 Internal server error", Speech.of(failed, SpeakMode.ASKS_AND_TURNS)!!.text)
+        assertNull(Speech.of(failed.copy(silent = true), SpeakMode.ASKS_AND_TURNS))
     }
 
     @Test

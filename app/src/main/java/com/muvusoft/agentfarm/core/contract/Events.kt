@@ -72,6 +72,19 @@ data class TurnFinished(
     val quiet: Quiet? = null,
 ) : FarmEventData
 
+/** A turn that failed on the engine, by the farm's own error verdict; `said` is the fault in its own words. */
+@Serializable
+data class TurnFailed(
+    val session: String,
+    val agent: String,
+    val title: String,
+    val summary: String,
+    val outcome: String,
+    val said: String,
+    val spoken: Spoken? = null,
+    val quiet: Quiet? = null,
+) : FarmEventData
+
 @Serializable
 data class NoticePosted(val id: String, val title: String, val level: Long, val agent: String, val spoken: Spoken? = null, val quiet: Quiet? = null) : FarmEventData
 
@@ -119,6 +132,7 @@ val EVENT_TYPES: Map<String, KSerializer<out FarmEventData>> = mapOf(
     "ask.answersSoon" to AskAnswersSoon.serializer(),
     "permission.opened" to PermissionOpened.serializer(),
     "turn.finished" to TurnFinished.serializer(),
+    "turn.failed" to TurnFailed.serializer(),
     "notice.posted" to NoticePosted.serializer(),
     "quota.warn" to QuotaWarn.serializer(),
     "session.ended" to SessionEnded.serializer(),

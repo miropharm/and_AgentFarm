@@ -4,6 +4,7 @@ import com.muvusoft.agentfarm.core.away.Away
 import com.muvusoft.agentfarm.core.contract.CallResult
 import com.muvusoft.agentfarm.core.contract.Codec
 import com.muvusoft.agentfarm.core.contract.NeedsChanged
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.contract.EventFrame
 import com.muvusoft.agentfarm.core.contract.Frame
@@ -79,7 +80,7 @@ object ShellReducer {
     /** What an event's data changes in the farm's summary; an unknown or malformed event changes nothing. */
     private fun event(f: FarmStatus, frame: EventFrame): FarmStatus = when (val d = Codec.eventData(frame)) {
         is NeedsChanged -> f.copy(needs = d.count)
-        is TurnFinished -> f.copy(lastTurnAt = maxOf(f.lastTurnAt ?: 0, frame.ts))
+        is TurnFinished, is TurnFailed -> f.copy(lastTurnAt = maxOf(f.lastTurnAt ?: 0, frame.ts))
         else -> f
     }
 

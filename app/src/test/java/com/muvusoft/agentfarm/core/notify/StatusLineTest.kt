@@ -46,6 +46,9 @@ class StatusLineTest {
         s = ShellReducer.onFrame(s, "farm_b", ev(1, "needs.changed", 1_000, "count" to 1), "b", 0)
         s = ShellReducer.onFrame(s, "farm_b", ev(2, "turn.finished", 10_000, "session" to "x", "agent" to "dev", "title" to "t", "summary" to "s"), "b", 0)
         assertEquals(StatusLine.Text("2 farms connected", "3 waiting · last turn 45 s ago"), StatusLine.of(s, 55_000))
+        s = ShellReducer.onFrame(s, "farm_a", ev(2, "turn.failed", 50_000, "session" to "y", "agent" to "dev", "title" to "t", "summary" to "",
+            "outcome" to "failed", "said" to "API Error: 500"), "a", 0)
+        assertEquals("a failed turn is a turn's end too", StatusLine.Text("2 farms connected", "3 waiting · last turn 5 s ago"), StatusLine.of(s, 55_000))
     }
 
     @Test

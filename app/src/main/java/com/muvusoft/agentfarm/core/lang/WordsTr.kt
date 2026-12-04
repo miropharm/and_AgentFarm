@@ -104,6 +104,7 @@ internal val TURKISH: Map<String, String> = mapOf(
     "Allow" to "İzin ver",
     "Deny" to "Reddet",
     "{0}: turn finished · {1}" to "{0}: tur bitti · {1}",
+    "{0}: turn failed · {1}" to "{0}: tur başarısız · {1}",
     "Workflow \"{0}\" asks · {1}" to "\"{0}\" iş akışı soruyor · {1}",
     "Mission failed · {0}" to "Misyon başarısız · {0}",
     "Mission finished · {0}" to "Misyon bitti · {0}",

@@ -14,6 +14,7 @@ import com.muvusoft.agentfarm.core.contract.NoticePosted
 import com.muvusoft.agentfarm.core.contract.PermissionOpened
 import com.muvusoft.agentfarm.core.contract.Quiet
 import com.muvusoft.agentfarm.core.contract.QuotaWarn
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.session.Answers
 import kotlinx.serialization.json.JsonObject
@@ -59,6 +60,8 @@ data class Alert(
     val renotify: Boolean = false,
     /** The Console card it is about: a tap opens its Conversation, the card open when it asks. */
     val session: String? = null,
+    /** The channel whose read-aloud rule it follows when that is not its own: a failed turn rings as a notice and is read with turns. */
+    val readAs: Channel? = null,
 )
 
 object Alerts {
@@ -93,6 +96,11 @@ object Alerts {
             session = e.session,
         )
         is TurnFinished -> Alert(Channel.TURN, "turn:${e.session}", Words.t("{0}: turn finished · {1}", e.agent, farmName), e.title, emptyList(), silenced(e.quiet), session = e.session)
+        // A failed turn sounds like a failed mission (the turn channel is silent) and stands where the turn's news stands.
+        is TurnFailed -> Alert(
+            Channel.NOTICE, "turn:${e.session}", Words.t("{0}: turn failed · {1}", e.agent, farmName), e.said.ifBlank { e.title }, emptyList(),
+            silenced(e.quiet), session = e.session, readAs = Channel.TURN,
+        )
         is NoticePosted -> Alert(noticeChannel(e.level), "notice:${e.id}", "${e.agent} · $farmName", e.title, emptyList(), silenced(e.quiet))
         is GateOpened -> Alert(
             Channel.ASK, "gate:${e.gateId}", Words.t("Workflow \"{0}\" asks · {1}", e.workflow, farmName), e.question,

@@ -115,7 +115,7 @@
     <string name="channel_important">Önemli bildirimler</string>
     <string name="channel_important_detail">Ajanların önemli ve kritik bildirimleri</string>
     <string name="channel_notice">Bildirimler</string>
-    <string name="channel_notice_detail">Ajanların bildirimleri ve kota uyarıları</string>
+    <string name="channel_notice_detail">Ajanların bildirimleri, kota uyarıları ve hatalar</string>
     <string name="channel_turn">Tur bitti</string>
     <string name="channel_turn_detail">Bir ajanın turu bitti</string>
     <string name="channel_routine">Rutin bildirimler</string>

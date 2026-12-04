@@ -4,6 +4,7 @@ import android.util.Log
 import com.muvusoft.agentfarm.core.contract.AskOpened
 import com.muvusoft.agentfarm.core.contract.CallResult
 import com.muvusoft.agentfarm.core.contract.FarmEventData
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.handsfree.Heard
 import com.muvusoft.agentfarm.core.handsfree.StatusCall
@@ -76,11 +77,13 @@ class HandsFreeLoop(
         val card = when (event) {
             is AskOpened -> event.session
             is TurnFinished -> event.session.takeIf { turns() } ?: return false
+            // a failed turn ends the turn too: its fault is read and the next instruction heard (try again, go on)
+            is TurnFailed -> event.session.takeIf { turns() } ?: return false
             else -> return false
         }
         if (!ready() || (visible() && inFront == card)) return false
         synchronized(this) {
-            if (event is TurnFinished && asking) return true
+            if ((event is TurnFinished || event is TurnFailed) && asking) return true
             begin(asks = event is AskOpened) {
                 answer(farm, u, e) { said ->
                     if (event is AskOpened) VoiceAnswer.heard(card, event.question, event.options.map { it.label }, said) else VoiceAnswer.instruction(card, said)

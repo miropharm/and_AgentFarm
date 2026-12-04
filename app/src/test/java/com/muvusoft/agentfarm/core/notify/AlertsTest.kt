@@ -9,6 +9,7 @@ import com.muvusoft.agentfarm.core.contract.PermissionOpened
 import com.muvusoft.agentfarm.core.contract.Quiet
 import com.muvusoft.agentfarm.core.contract.QuotaWarn
 import com.muvusoft.agentfarm.core.contract.SessionEnded
+import com.muvusoft.agentfarm.core.contract.TurnFailed
 import com.muvusoft.agentfarm.core.contract.TurnFinished
 import com.muvusoft.agentfarm.core.contract.CallResult
 import com.muvusoft.agentfarm.core.state.Outbox
@@ -95,6 +96,19 @@ class AlertsTest {
         val failed = Alerts.of("x", MissionEnded("m2", "Rapor", "failed"))!!
         assertEquals(Channel.NOTICE, failed.channel)
         assertTrue(failed.title, failed.title.startsWith("Mission failed"))
+    }
+
+    @Test
+    fun aFailedTurnRingsAsANoticeWithItsFaultInTheTurnsPlaceAndIsReadWithTurns() {
+        val failed = Alerts.of("Ev", TurnFailed("s1", "developer", "ANDROID", "", "failed", "API Error: 500 Internal server error"))!!
+        assertEquals("the turn channel is silent; a failure rings like a failed mission", Channel.NOTICE, failed.channel)
+        assertEquals("the session's next turn takes its place", Alerts.of("Ev", TurnFinished("s1", "developer", "ANDROID", ""))!!.tag, failed.tag)
+        assertTrue(failed.title, failed.title.startsWith("developer: turn failed"))
+        assertEquals("API Error: 500 Internal server error", failed.text)
+        assertEquals("s1", failed.session)
+        assertEquals(Channel.TURN, failed.readAs)
+        assertEquals("ANDROID", Alerts.of("x", TurnFailed("s1", "developer", "ANDROID", "", "failed", " "))!!.text)
+        assertTrue(Alerts.of("x", TurnFailed("s", "a", "t", "", "failed", "e", quiet = Quiet(listOf("session"))))!!.silent)
     }
 
     @Test

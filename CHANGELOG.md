@@ -2,6 +2,14 @@
 
 User-facing changes to the Agent Farm Android app, newest first. Each build's release notes on the phone are read from its own heading here.
 
+## 0.2.11 - A failed turn rings on your phone (2026-12-04)
+
+- When an agent's turn fails on the computer - the engine refused it, a plan limit, an outage - the phone now rings on Notices with the agent's name and the fault in its own words. Until now such a turn came as an ordinary finished turn, on the silent turn channel.
+- With Read aloud set to read turns too, it is read in the farm's own words ("developer, error: ..."), and Headset mode listens for your next instruction after it, as after a finished turn.
+- The session's next turn takes the failure's place in your notifications, so one session never leaves two behind.
+- Needs Agent Farm 4.94.0 or newer on the computer to tell a failed turn apart; with an older one nothing changes.
+- To try first: nothing to set up - the next turn that fails on the computer rings here.
+
 ## 0.2.10 - The headset button: hear how the farm is, answer it, or start a session, by voice (2026-10-18)
 
 - This is the first build to reach your phone with 0.2.9's headset mode (0.2.9 itself was never delivered): its notes below come with it.

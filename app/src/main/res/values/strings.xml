@@ -118,7 +118,7 @@
     <string name="channel_important">Important notices</string>
     <string name="channel_important_detail">Agents\' important and critical notices</string>
     <string name="channel_notice">Notices</string>
-    <string name="channel_notice_detail">Agents\' notices and quota warnings</string>
+    <string name="channel_notice_detail">Agents\' notices, quota warnings and failures</string>
     <string name="channel_turn">Turn finished</string>
     <string name="channel_turn_detail">An agent\'s turn finished</string>
     <string name="channel_routine">Routine notices</string>

@@ -42,6 +42,7 @@ import com.muvusoft.agentfarm.core.state.Link
 import com.muvusoft.agentfarm.net.ConnectionManager
 import com.muvusoft.agentfarm.net.SharedImages
 import com.muvusoft.agentfarm.net.read
+import com.muvusoft.agentfarm.ui.LaunchedOnMain
 import com.muvusoft.agentfarm.ui.SharePreview
 import com.muvusoft.agentfarm.ui.components.ChoiceSection
 import com.muvusoft.agentfarm.ui.components.Choices
@@ -82,7 +83,7 @@ fun NewSessionSheet(farmId: String, state: NowState, manager: ConnectionManager,
         }
     }
     // A farm that answers is asked for its agents; one that does not offers the ones it last listed.
-    LaunchedEffect(farmId, online) {
+    LaunchedOnMain(farmId, online) {
         val listed = if (online) manager.read(farmId, OP_NEW)?.takeIf { it.ok }?.let { Share.agents(it.result) } else null
         listed?.let { manager.agents(farmId, it) }
         val list = NewSession.agents(listed ?: manager.state.value.farm(farmId)?.agents.orEmpty(), state)

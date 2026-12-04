@@ -11,12 +11,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.muvusoft.agentfarm.R
 import com.muvusoft.agentfarm.core.view.ShellRequest
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,7 +46,7 @@ fun rememberPageSave(deliver: (String) -> Unit): PageSave {
     val damaged = stringResource(R.string.save_damaged)
     val noPicker = stringResource(R.string.save_unavailable)
     val notWritten = stringResource(R.string.save_failed)
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     val waiting = remember { arrayOfNulls<Pair<ShellRequest.Save, ByteArray>>(1) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val (ask, bytes) = waiting[0] ?: return@rememberLauncherForActivityResult

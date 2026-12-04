@@ -15,13 +15,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +49,7 @@ import kotlinx.serialization.json.buildJsonObject
 fun StopScreen(manager: ConnectionManager, onDone: () -> Unit) {
     BackHandler(onBack = onDone)
     val context = LocalContext.current
-    val shell by manager.state.collectAsState()
+    val shell by manager.state.collectOnMain()
     val online = shell.farms.filter { it.link is Link.Online }.map { it.farm }
     var picked by remember { mutableStateOf<String?>(null) }
     val farmId = listOfNotNull(picked, shell.focused).firstOrNull { f -> online.any { it.id == f } } ?: online.firstOrNull()?.id
@@ -61,12 +58,12 @@ fun StopScreen(manager: ConnectionManager, onDone: () -> Unit) {
     var outcome by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     val confirm = rememberDestructiveConfirm()
 
-    LaunchedEffect(farmId, round) {
+    LaunchedOnMain(farmId, round) {
         running = null
-        val f = farmId ?: return@LaunchedEffect
+        val f = farmId ?: return@LaunchedOnMain
         val r = manager.request(f, "console.sessions")
         val list = if (r?.ok == true) Stop.running(r.result) else emptyList()
         // The pick before the list: a frame drawn between the two never shows the list with nothing picked.

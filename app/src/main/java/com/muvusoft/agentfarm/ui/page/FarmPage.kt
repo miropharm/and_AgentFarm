@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +46,7 @@ import com.muvusoft.agentfarm.core.view.PageRoute
 import com.muvusoft.agentfarm.core.view.PageStack
 import com.muvusoft.agentfarm.core.view.ShellRequest
 import com.muvusoft.agentfarm.net.ConnectionManager
+import com.muvusoft.agentfarm.ui.collectOnMain
 import com.muvusoft.agentfarm.ui.components.ScreenBar
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +79,7 @@ fun FarmPage(
     // A dead renderer bumps the generation: the old WebView is dropped and a new one opens a new view.
     var generation by remember { mutableIntStateOf(0) }
     val viewId = remember(generation, current) { "v_" + UUID.randomUUID().toString().take(8) }
-    val state by manager.state.collectAsState()
+    val state by manager.state.collectOnMain()
     val status = state.farm(farmId)
     val link = status?.link
     val away = status?.away

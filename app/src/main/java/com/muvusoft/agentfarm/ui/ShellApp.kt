@@ -12,12 +12,10 @@ import com.muvusoft.agentfarm.R
 import com.muvusoft.agentfarm.net.LinkService
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.muvusoft.agentfarm.core.link.LinkText
@@ -133,8 +131,8 @@ private fun Shell(
 ) {
     var farms by remember { mutableStateOf(store.load()) }
     var ui by remember { mutableStateOf(PairingUi()) }
-    val scope = rememberCoroutineScope()
-    val shell by manager.state.collectAsState()
+    val scope = rememberMainScope()
+    val shell by manager.state.collectOnMain()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val nowTarget = { want: String? ->
         want?.takeIf { w -> farms.any { it.id == w } } ?: shell.focused?.takeIf { f -> farms.any { it.id == f } } ?: farms.firstOrNull()?.id

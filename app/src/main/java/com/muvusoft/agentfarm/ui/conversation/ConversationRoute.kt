@@ -8,12 +8,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -26,11 +24,14 @@ import com.muvusoft.agentfarm.net.ConnectionManager
 import com.muvusoft.agentfarm.net.ConversationSource
 import com.muvusoft.agentfarm.net.ConversationStore
 import com.muvusoft.agentfarm.net.SharedImages
+import com.muvusoft.agentfarm.ui.LaunchedOnMain
+import com.muvusoft.agentfarm.ui.collectOnMain
 import com.muvusoft.agentfarm.ui.components.AskActions
 import com.muvusoft.agentfarm.ui.components.ComposerActions
 import com.muvusoft.agentfarm.ui.lock.Destructive
 import com.muvusoft.agentfarm.ui.lock.rememberDestructiveConfirm
 import com.muvusoft.agentfarm.ui.page.rememberSpeech
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -42,9 +43,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun ConversationRoute(farmId: String, key: ConversationKey, manager: ConnectionManager, store: ConversationStore, onBack: () -> Unit, onFarmPage: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     val source = remember(farmId, key) { ConversationSource(context.applicationContext, manager, store, farmId, key, scope) }
-    val state by source.state.collectAsState()
+    val state by source.state.collectOnMain()
     var draft by rememberSaveable(key.id) { mutableStateOf("") }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -53,7 +54,7 @@ fun ConversationRoute(farmId: String, key: ConversationKey, manager: ConnectionM
             now = System.currentTimeMillis()
         }
     }
-    LaunchedEffect(source) { source.run() }
+    LaunchedOnMain(source) { source.run() }
     // Its question is answered here while it is on screen, not by the headset mode's voice.
     DisposableEffect(key.card) {
         val loop = AgentFarmApp.of(context).handsFree

@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,6 +27,7 @@ import com.muvusoft.agentfarm.core.away.Away
 import com.muvusoft.agentfarm.core.away.AwayVerdict
 import com.muvusoft.agentfarm.net.ConnectionManager
 import com.muvusoft.agentfarm.net.request
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -37,7 +37,7 @@ fun AwayScreen(farmId: String, farmName: String, away: Away, manager: Connection
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var busy by remember { mutableStateOf(false) }
     var answer by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     LaunchedEffect(Unit) {
         while (true) { delay(30_000); now = System.currentTimeMillis() }
     }

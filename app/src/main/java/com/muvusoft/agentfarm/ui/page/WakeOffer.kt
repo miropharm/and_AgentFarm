@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +22,7 @@ import com.muvusoft.agentfarm.core.link.Wake
 import com.muvusoft.agentfarm.core.state.Link
 import com.muvusoft.agentfarm.net.ConnectionManager
 import com.muvusoft.agentfarm.net.WakeSender
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.launch
 
 /**
@@ -35,7 +35,7 @@ fun WakeOffer(farmId: String, farmName: String, link: Link?, manager: Connection
     val nics = remember(farmId) { AgentFarmApp.of(context).prefs.wake(farmId) }
     var outcome by remember(farmId) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     var failed by remember(farmId) { mutableStateOf(false) }
     LaunchedEffect(link) { if (link is Link.Offline) failed = true }
     val offered = if (overCopy) Wake.offeredOverCopy(link, nics, failed) else Wake.offered(link, nics)

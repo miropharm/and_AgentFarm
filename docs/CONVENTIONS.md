@@ -32,6 +32,7 @@ ever printed or uploaded — screenshots and reports only.
 - **Size:** target under 300 lines, hard limit 500 (`test/test_file_size.js`). Extract before growing; never append to a file that is already long.
 - **Callbacks are passed by name.** A parameter defaulting to a no-op (`{}`) can be left off and nothing notices (vsc X-267, the wiring gate). Use named arguments or an options object past two or three parameters.
 - **One verdict, one function.** A screen asks `core/` for a verdict (connection state, who started a session, what "Default" resolves to) and prints it; it never re-derives it from pieces. Two derivations are two answers that will disagree.
+- **A screen writes what it draws on the main thread** (`ui/OnMain.kt`, held by `test/test_ui_main.js`). The farm answers on the socket's thread, and only the app's own composition dispatcher hops back to main: the Compose test runs effects unconfined, so there a farm answer recomposed on the socket's thread and J4's card leaving the screen crashed the app (`CalledFromWrongThreadException`, CI 47296563176). A screen's scope is `rememberMainScope()`, a drawn flow is `collectOnMain()`, and an effect that waits on the farm (a suspend call `net/` declares) is `LaunchedOnMain(...)` — never `rememberCoroutineScope()`, `collectAsState()` or a `LaunchedEffect` around such a call.
 
 ## 2. Parity with Agent Farm
 

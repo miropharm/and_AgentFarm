@@ -3,12 +3,10 @@ package com.muvusoft.agentfarm.ui.now
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
@@ -24,12 +22,15 @@ import com.muvusoft.agentfarm.net.ConversationPreload
 import com.muvusoft.agentfarm.net.ConversationStore
 import com.muvusoft.agentfarm.net.NowSource
 import com.muvusoft.agentfarm.net.NowStore
+import com.muvusoft.agentfarm.ui.LaunchedOnMain
+import com.muvusoft.agentfarm.ui.collectOnMain
 import com.muvusoft.agentfarm.ui.conversation.ConversationRoute
 import com.muvusoft.agentfarm.ui.menu.MenuRoute
 import com.muvusoft.agentfarm.ui.page.AwayScreen
 import com.muvusoft.agentfarm.ui.page.FarmPage
 import com.muvusoft.agentfarm.ui.page.WaitScreen
 import com.muvusoft.agentfarm.ui.page.WakeOffer
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -56,8 +57,8 @@ fun NowRoute(
     onSettings: () -> Unit,
 ) {
     val source = remember(farmId) { NowSource(manager, store, farmId, preload = ConversationPreload(manager, conversations, farmId)) }
-    val state by source.state.collectAsState()
-    val refreshing by source.refreshing.collectAsState()
+    val state by source.state.collectOnMain()
+    val refreshing by source.refreshing.collectOnMain()
     var page by remember(farmId) { mutableStateOf<ShellRequest.Open?>(null) }
     // The Menu, under the pages opened from it: Back from such a page is the Menu.
     var menu by rememberSaveable(farmId) { mutableStateOf(false) }
@@ -126,7 +127,7 @@ fun NowRoute(
         return
     }
     // VS Code closed on the PC, or no farm and nothing saved: the screens that say so and offer the way back.
-    val shell by manager.state.collectAsState()
+    val shell by manager.state.collectOnMain()
     val status = shell.farm(farmId)
     val link = status?.link
     val away = status?.away
@@ -141,7 +142,7 @@ fun NowRoute(
         WaitScreen(farmId = farmId, farmName = name, link = link, manager = manager)
         return
     }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -149,7 +150,7 @@ fun NowRoute(
             now = System.currentTimeMillis()
         }
     }
-    LaunchedEffect(source) { source.run() }
+    LaunchedOnMain(source) { source.run() }
     BackHandler(onBack = onFarms)
     var creating by rememberSaveable(farmId) { mutableStateOf(false) }
     if (creating) {

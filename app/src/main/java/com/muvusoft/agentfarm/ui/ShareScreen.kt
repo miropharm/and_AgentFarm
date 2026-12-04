@@ -15,8 +15,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +48,7 @@ import com.muvusoft.agentfarm.ui.components.rememberSendFlow
 @Composable
 fun ShareScreen(shared: Shared, manager: ConnectionManager, onDone: () -> Unit) {
     BackHandler(onBack = onDone)
-    val shell by manager.state.collectAsState()
+    val shell by manager.state.collectOnMain()
     val image = shared.image
     val offered = shell.farms.filter { it.link is Link.Online || (image == null && it.sessions != null) }
     val online = offered.filter { it.link is Link.Online }.map { it.farm.id }
@@ -70,9 +68,9 @@ fun ShareScreen(shared: Shared, manager: ConnectionManager, onDone: () -> Unit) 
     fun startOver() = flow.startOver()
 
     // A farm that does not answer offers what it last listed; once it answers, sessions and agents are read again.
-    LaunchedEffect(farmId, farmOnline) {
+    LaunchedOnMain(farmId, farmOnline) {
         targets = null
-        val f = farmId ?: return@LaunchedEffect
+        val f = farmId ?: return@LaunchedOnMain
         val list = if (!farmOnline) {
             agents = manager.state.value.farm(f)?.agents.orEmpty()
             manager.state.value.farm(f)?.sessions.orEmpty()

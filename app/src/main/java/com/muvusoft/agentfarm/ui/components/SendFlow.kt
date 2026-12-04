@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -18,6 +17,7 @@ import com.muvusoft.agentfarm.net.ConnectionManager
 import com.muvusoft.agentfarm.net.ShareSend
 import com.muvusoft.agentfarm.ui.lock.Destructive
 import com.muvusoft.agentfarm.ui.lock.rememberDestructiveConfirm
+import com.muvusoft.agentfarm.ui.rememberMainScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -97,7 +97,7 @@ class SendFlow internal constructor(
 @Composable
 fun rememberSendFlow(manager: ConnectionManager): SendFlow {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberMainScope()
     val confirm = rememberDestructiveConfirm()
     val title = stringResource(R.string.share_confirm_title)
     val verb = stringResource(R.string.share_confirm)

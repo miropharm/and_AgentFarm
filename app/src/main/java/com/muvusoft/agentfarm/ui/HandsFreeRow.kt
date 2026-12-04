@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +44,7 @@ fun HandsFreeRow(on: Boolean, onChange: (Boolean) -> Unit) {
         refused = !granted
         if (granted) onChange(true)
     }
-    val headset by remember { Headset.watch(context) }.collectAsState(initial = Headset.on(context))
+    val headset by remember { Headset.watch(context) }.collectOnMain(initial = Headset.on(context))
     Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(

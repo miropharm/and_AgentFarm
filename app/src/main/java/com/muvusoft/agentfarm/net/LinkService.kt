@@ -106,15 +106,18 @@ class LinkService : Service() {
         if (job == null) {
             job = app.scope.launch {
                 app.manager.state.collectLatest { s ->
-                    // Re-drawn when what it says changes, read again once a minute so "last turn … ago" stays true;
-                    // never posted unchanged (core/notify/OnChange: an unchanged re-post spends the alerts' update budget).
+                    // Re-drawn when what it says changes, and once a minute so "last turn … ago" stays true; a change
+                    // is never posted twice (core/notify/OnChange: an unchanged re-post spends the alerts' update budget),
+                    // the quiet minute's post heals an update Android dropped.
+                    var quietMinute = false
                     while (true) {
                         val text = StatusLine.of(s, System.currentTimeMillis())
-                        if (status.take(text)) {
+                        if (status.take(text, again = quietMinute)) {
                             notify(text)
                             StatusSurfaces.show(this@LinkService, text)
                         }
                         delay(60_000)
+                        quietMinute = true
                     }
                 }
             }

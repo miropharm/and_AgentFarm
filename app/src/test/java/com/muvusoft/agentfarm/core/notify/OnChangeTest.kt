@@ -16,6 +16,15 @@ class OnChangeTest {
     }
 
     @Test
+    fun aQuietMinuteTakesTheSameStatusAgainAndItStaysTheLastOne() {
+        val gate = OnChange<String>()
+        assertEquals(
+            listOf(true, false, true, false, true),
+            listOf(gate.take("a"), gate.take("a"), gate.take("a", again = true), gate.take("a"), gate.take("b", again = true)),
+        )
+    }
+
+    @Test
     fun theFirstValueIsAlwaysTakenEvenANullOne() {
         assertEquals(listOf(true, false), OnChange<String?>().let { listOf(it.take(null), it.take(null)) })
     }
